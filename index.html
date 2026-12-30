@@ -4,9 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b18">
-<meta name="description" content="TV 미러링 + 스마트폰 전면 카메라로 몸을 움직여 즐기는 한국어 모션 운동 게임 — 스쿼트·런지·레그레이즈·펀치">
-<title>모션 핏 아케이드 — TV 미러링 카메라 모션 운동 게임</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🕹️%3C/text%3E%3C/svg%3E">
+<meta name="description" content="TV 미러링 + 스마트폰 카메라로 몸을 움직여 즐기는 가족 모션 운동 게임 — 20회×3세트 반복 운동으로 보스를 격파! 가족 4인 진화 캐릭터·Abs·팔뚝·어깨·등 전신 모드·2인 배틀·아케이드 BGM">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="모션핏">
+<title>모션 핏 아케이드 2 — 가족 모션 운동 게임</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,24 +26,64 @@
 
       <div id="hud" class="hidden">
         <div class="hud-tl">
+          <div class="hud-player">
+            <canvas id="hud-avatar" class="hud-av" width="72" height="72" aria-hidden="true"></canvas>
+            <div class="hud-player-txt">
+              <div id="hud-player-name" class="hud-player-name">엄마</div>
+              <div id="hud-player-lv" class="hud-player-lv">LV.1 · 🌱 새싹 루키</div>
+            </div>
+          </div>
           <div id="hud-mode" class="hud-tag">🦵 스쿼트 &amp; 점프</div>
           <div class="hud-score"><span id="hud-score">0</span><small>점</small></div>
           <div id="hud-combo" class="hud-combo">콤보 0</div>
         </div>
+
         <div class="hud-tc">
-          <div class="hud-time"><span id="hud-time">60</span><small>초</small></div>
-          <div class="hud-timebar"><i id="hud-timebar"></i></div>
+          <div class="hud-timerow">
+            <div class="hud-time"><span id="hud-time">0</span><small id="hud-time-unit">초</small></div>
+            <div class="hud-timebar"><i id="hud-timebar"></i></div>
+          </div>
+          <div id="hud-set" class="hud-set">SET 1 / 3</div>
+          <div class="hud-reps"><b id="hud-rep-cur">0</b><span id="hud-rep-mid">/</span><span id="hud-rep-tgt">20</span><span id="hud-rep-unit">회</span></div>
+          <div class="hud-repbar"><i id="hud-rep-fill"></i></div>
           <div id="hud-cue" class="hud-cue"></div>
         </div>
+
         <div class="hud-tr">
+          <div class="hud-topbtns">
+            <button id="btn-pause" class="hud-bigbtn" title="일시정지" aria-label="일시정지">⏸ 일시정지</button>
+            <button id="btn-hud-quit" class="hud-bigbtn danger" title="종료" aria-label="종료">✕ 종료</button>
+          </div>
           <div id="hud-hearts" class="hud-hearts">❤️❤️❤️</div>
           <div id="hud-fever" class="hud-fever">🔥 FEVER ×2</div>
           <div class="hud-btns">
-            <button id="btn-pause" title="일시정지" aria-label="일시정지">⏸</button>
-            <button id="btn-mute" title="소리" aria-label="소리 켜기/끄기">🔊</button>
+            <button id="btn-hud-bgm" title="BGM 켜기/끄기" aria-label="BGM 켜기/끄기">🎵</button>
+            <button id="btn-hud-sfx" title="효과음 켜기/끄기" aria-label="효과음 켜기/끄기">🔔</button>
+            <button id="btn-hud-comfort" title="TV 쾌적 모드" aria-label="TV 미러링 쾌적 모드 켜기/끄기">⚡</button>
             <button id="btn-overlay" title="카메라 화면" aria-label="카메라 오버레이 켜기/끄기">🪞</button>
+            <button id="btn-hud-mirror" title="거울 반전" aria-label="거울 반전 켜기/끄기">↔️</button>
+            <button id="btn-fullscreen-hud" title="전체화면" aria-label="전체화면 켜기/끄기">⛶</button>
           </div>
         </div>
+
+        <div id="hud-gauges" class="hud-gauges">
+          <div class="hg-row hg-xp">
+            <span class="hg-lab">XP <b id="g-xp-lv">LV.1</b></span>
+            <div class="hg-bar"><i id="g-xp-fill"></i></div>
+            <span class="hg-val" id="g-xp-val">0/80</span>
+          </div>
+          <div class="hg-row hg-fever">
+            <span class="hg-lab">🔥 FEVER</span>
+            <div class="hg-bar"><i id="g-fever-fill"></i></div>
+            <span class="hg-val" id="g-fever-val">0%</span>
+          </div>
+          <div class="hg-row hg-mission">
+            <span class="hg-lab">🎯 미션</span>
+            <div class="hg-bar"><i id="g-mission-fill"></i></div>
+            <span class="hg-val" id="g-mission-val">0/3</span>
+          </div>
+        </div>
+
         <div id="source-tag" class="source-tag"></div>
         <div id="coach" class="coach hidden"></div>
       </div>
@@ -50,8 +96,12 @@
       </div>
 
       <div id="countdown" class="hidden">
-        <div id="count-num">3</div>
+        <div id="count-num">10</div>
         <div id="count-tip"></div>
+        <div class="cd-btns">
+          <button id="btn-cd-skip" class="chip">⏭ 바로 시작</button>
+          <button id="btn-cd-cancel" class="chip">✕ 취소</button>
+        </div>
       </div>
 
       <div id="flash"></div>
@@ -65,98 +115,203 @@
 <section id="screen-home" class="screen">
   <div class="home-inner">
     <header class="home-head">
-      <div class="brand"><span class="brand-ico">🕹️</span><span class="brand-name">MOTION FIT</span><span class="brand-sub">모션 핏 아케이드</span></div>
-      <button id="btn-home-sound" class="chip" aria-label="소리 켜기/끄기">🔊 소리 켜짐</button>
+      <div class="brand"><span class="brand-ico">🕹️</span><span class="brand-name">MOTION FIT 2</span><span class="brand-sub">모션 핏 아케이드</span></div>
+      <div class="head-toggles">
+        <button id="btn-comfort" class="chip chip-comfort" aria-label="TV 미러링 쾌적 모드 켜기/끄기">⚡ TV 쾌적 모드</button>
+        <button id="btn-bgm" class="chip" aria-label="BGM 켜기/끄기">🎵 BGM 켜짐</button>
+        <button id="btn-sfx" class="chip" aria-label="효과음 켜기/끄기">🔔 효과음 켜짐</button>
+        <button id="btn-fullscreen-home" class="chip" aria-label="전체화면 켜기/끄기">⛶ 전체화면</button>
+      </div>
     </header>
 
-    <div class="home-grid">
+    <!-- 가족 4인 캐릭터 바 -->
+    <section class="family-bar" id="family-bar" aria-label="가족 캐릭터 선택"></section>
+
+    <div class="home-main">
       <div class="home-left">
-        <section class="hero">
-          <h1>TV에 미러링하고,<br>몸으로 즐기는 <em>운동 게임</em></h1>
-          <p class="hero-sub">스마트폰을 TV 아래에 세우고 2~3m 뒤에서 — 카메라가 내 몸을 인식해 점수로 바꿔줘요.</p>
-          <ul class="hero-points">
-            <li><b>🤖 AI 자세 인식 + 실시간 코칭</b><span>관절 색상(초록·앰버·코랄)과 큰 한 줄 코칭 배지</span></li>
-            <li><b>🪞 거울 모드 카메라 오버레이</b><span>켜기/끄기 가능 · 인식된 관절 스켈레톤 표시</span></li>
-            <li><b>📺 TV 미러링 가로 16:9 최적화</b><span>멀리서도 보이는 큰 글씨 HUD · 100% 한국어</span></li>
-          </ul>
-          <p class="privacy">🔒 카메라 영상은 이 브라우저 기기 안에서만 처리되며 외부 서버로 전송·저장되지 않아요.</p>
-          <p class="privacy minor">자세 코칭은 참고용 피드백이며 의료·전문 PT 진단이 아닙니다.</p>
-        </section>
-
-        <section class="stats-row" aria-label="나의 운동 기록">
-          <div class="stat"><small>오늘의 스트릭</small><b id="stat-streak">🔥 0일</b></div>
-          <div class="stat"><small>누적 플레이</small><b id="stat-plays">0회</b></div>
-          <div class="stat"><small>누적 운동 시간</small><b id="stat-minutes">0분</b></div>
-        </section>
-
-        <section class="howto">
-          <h3>이렇게 즐겨요</h3>
-          <ol>
-            <li><b>TV 미러링</b> — 폰을 TV 아래에 세우고 화면을 TV로 미러링</li>
-            <li><b>카메라 켜기</b> — 뒤로 2m, 전신이 화면 안에 들어오게 서면 AI가 관절을 인식</li>
-            <li><b>몸으로 플레이</b> — 점프 · 스쿼트 · 런지 · 펀치 · 레그레이즈!</li>
-          </ol>
-          <p class="fallback-note">카메라나 AI 인식이 안 되는 환경에서도 <b>프레임 차분 모션 감지</b>와 <b>터치·키보드 조작</b>으로 똑같이 플레이할 수 있어요.</p>
-        </section>
-      </div>
-
-      <div class="home-right">
-        <h2 class="mode-head">운동 게임 고르기 <small>한 판 35~75초 · 최고기록은 이 기기에 저장</small></h2>
+        <h2 class="mode-head">운동 게임 고르기 <small>내 페이스로 <b>20회 × 3세트</b> 반복 → 보스 격파! · 쉬는 세트엔 보너스 풍선 🎈</small></h2>
+        <div class="mode-cats" aria-label="운동 카테고리">
+          <span class="mcat mcat-lower">🦵 하체</span>
+          <span class="mcat mcat-core">🔥 코어</span>
+          <span class="mcat mcat-upper">💪 상체</span>
+          <span class="mcat mcat-cardio">⚡ 유산소</span>
+          <span class="mcat mcat-relay">⏱️ 릴레이</span>
+          <span class="mcat mcat-battle">⚔️ 2인 배틀</span>
+        </div>
         <div class="mode-grid" id="mode-grid">
           <button class="mode-card acc-mint" data-mode="squat">
-            <span class="mc-emoji">🦵</span>
-            <span class="mc-title">스쿼트 &amp; 점프</span>
-            <span class="mc-desc">장애물은 <b>점프</b>, 머리 위 바는 <b>스쿼트</b>! 깊이 파고들면 PERFECT·슈퍼 점프 보너스</span>
-            <span class="mc-foot"><span class="mc-best" id="best-squat">최고 0점</span><span class="mc-play">플레이 ▶</span></span>
+            <span class="mc-top"><span class="mc-emoji">🦵</span><span class="mc-best" id="best-squat">최고 0점</span></span>
+            <span class="mc-title">스쿼트 &amp; 점프 <span class="mc-cat">하체</span></span>
+            <span class="mc-desc">정확한 <b>스쿼트 20회 × 3세트</b> — 완료할 때마다 보스 타격!</span>
+            <span class="mc-play">플레이 ▶</span>
           </button>
           <button class="mode-card acc-coral" data-mode="lunge">
-            <span class="mc-emoji">🔥</span>
-            <span class="mc-title">런지 &amp; 펀치 챌린지</span>
-            <span class="mc-desc">좌우 교대 <b>런지</b> + 양손 <b>버블 펀치</b>! 콤보를 쌓으면 FEVER ×2</span>
-            <span class="mc-foot"><span class="mc-best" id="best-lunge">최고 0점</span><span class="mc-play">플레이 ▶</span></span>
+            <span class="mc-top"><span class="mc-emoji">🔥</span><span class="mc-best" id="best-lunge">최고 0점</span></span>
+            <span class="mc-title">런지 &amp; 펀치 <span class="mc-cat">하체</span></span>
+            <span class="mc-desc"><b>왼쪽 10회 → 1.5초 여유 → 오른쪽 10회</b> 세트 고정 전환!</span>
+            <span class="mc-play">플레이 ▶</span>
           </button>
           <button class="mode-card acc-amber" data-mode="legraise">
-            <span class="mc-emoji">💪</span>
-            <span class="mc-title">레그레이즈 코어 배틀</span>
-            <span class="mc-desc">다리를 올려 차지 → 내리면 <b>에너지파</b>! 보스 몬스터를 격파하세요</span>
-            <span class="mc-foot"><span class="mc-best" id="best-legraise">최고 0점</span><span class="mc-play">플레이 ▶</span></span>
+            <span class="mc-top"><span class="mc-emoji">💪</span><span class="mc-best" id="best-legraise">최고 0점</span></span>
+            <span class="mc-title">레그레이즈 코어 <span class="mc-cat">코어</span></span>
+            <span class="mc-desc">다리를 올렸다 내리면 <b>에너지파</b>! 코어 보스를 격파</span>
+            <span class="mc-play">플레이 ▶</span>
           </button>
-          <button class="mode-card acc-violet" data-mode="relay">
-            <span class="mc-emoji">⏱️</span>
-            <span class="mc-title">오늘의 3분 릴레이</span>
-            <span class="mc-desc">스쿼트 → 런지 → 펀치 → 레그레이즈, 휴식 10초 포함 약 3분 올인원 코스</span>
-            <span class="mc-foot"><span class="mc-best" id="best-relay">최고 0점</span><span class="mc-play">플레이 ▶</span></span>
+          <button class="mode-card acc-red" data-mode="abs">
+            <span class="mc-top"><span class="mc-emoji">🔥</span><span class="mc-best" id="best-abs">최고 0점</span></span>
+            <span class="mc-title">Abs 복근 불태우기 <span class="mc-cat">코어</span></span>
+            <span class="mc-desc"><b>크런치</b> 반복 + <b>러시안 트위스트</b> 보너스로 복근 보스 격파!</span>
+            <span class="mc-play">플레이 ▶</span>
+          </button>
+          <button class="mode-card acc-sky" data-mode="arms">
+            <span class="mc-top"><span class="mc-emoji">💪</span><span class="mc-best" id="best-arms">최고 0점</span></span>
+            <span class="mc-title">팔뚝·어깨 버닝 <span class="mc-cat">상체</span></span>
+            <span class="mc-desc"><b>사이드 레이즈·숄더 프레스</b> 반복으로 어깨 보스 격파!</span>
+            <span class="mc-play">플레이 ▶</span>
+          </button>
+          <button class="mode-card acc-green" data-mode="back">
+            <span class="mc-top"><span class="mc-emoji">🦅</span><span class="mc-best" id="best-back">최고 0점</span></span>
+            <span class="mc-title">등 로우 &amp; 슈퍼맨 <span class="mc-cat">상체</span></span>
+            <span class="mc-desc"><b>로우·W-레이즈</b> 반복 → 등 불꽃 게이지 폭발 <b>날개 점프</b>!</span>
+            <span class="mc-play">플레이 ▶</span>
+          </button>
+          <button class="mode-card acc-lime" data-mode="cardio">
+            <span class="mc-top"><span class="mc-emoji">⚡</span><span class="mc-best" id="best-cardio">최고 0점</span></span>
+            <span class="mc-title">유산소 버닝 <span class="mc-cat">유산소</span></span>
+            <span class="mc-desc"><b>제자리 뛰기 · 슬로우 버피 · 버피</b> — 준비 화면에서 골라요!</span>
+            <span class="mc-play">플레이 ▶</span>
+          </button>
+          <button class="mode-card acc-violet" data-mode="relay3">
+            <span class="mc-top"><span class="mc-emoji">⏱️</span><span class="mc-best" id="best-relay3">최고 0점</span></span>
+            <span class="mc-title">3분 하체·코어 릴레이 <span class="mc-cat">릴레이</span></span>
+            <span class="mc-desc">스쿼트 → 런지(좌/우) → 레그레이즈 · 중간 휴식 보너스 🎈</span>
+            <span class="mc-play">플레이 ▶</span>
+          </button>
+          <button class="mode-card acc-gold" data-mode="relay5">
+            <span class="mc-top"><span class="mc-emoji">⏱️</span><span class="mc-best" id="best-relay5">최고 0점</span></span>
+            <span class="mc-title">5분 전신 풀코스 <span class="mc-cat">릴레이</span></span>
+            <span class="mc-desc">하체 → 런지 → 팔뚝·어깨 → 등 → 레그레이즈 → Abs 풀코스!</span>
+            <span class="mc-play">플레이 ▶</span>
           </button>
         </div>
-        <p class="home-tip">💡 TV 미러링 팁: 폰 화면을 세로 고정하면 옆에 검은 여백이 생길 수 있어요 — 미러링 앱에서 <b>가로 자동 회전</b>을 켜면 꽉 차요!</p>
       </div>
+
+      <aside class="home-right">
+        <section class="challenge-panel" id="challenge-panel">
+          <div class="cp-head"><h3>🏆 도전 게이지</h3><span id="cp-lv" class="cp-lv">🌱 새싹 루키</span></div>
+          <div class="cp-player">
+            <canvas id="home-avatar" class="avatar-canvas cp-av" data-kind="big" width="120" height="120" data-pid="mom" aria-hidden="true"></canvas>
+            <div class="cp-info">
+              <div class="cp-name"><span id="cp-name">엄마</span> <small id="cp-lvnum">LV.1</small></div>
+              <div class="cp-gear" id="cp-gear">착용: 기본 모습</div>
+              <div class="cp-bar xp"><i id="home-xp-fill"></i></div>
+              <div class="cp-xp-txt" id="home-xp-txt">다음 진화까지 205 XP</div>
+            </div>
+          </div>
+          <div class="cp-missions" id="home-missions"></div>
+        </section>
+
+        <section class="weight-widget" id="weight-widget" aria-label="-4kg 감량 챌린지"></section>
+
+        <button id="btn-battle" class="battle-card">
+          <span class="bc-ico">⚔️</span>
+          <span class="bc-txt"><b>2인 배틀 <small>(가로 TV)</small></b><span>가족 4인으로 1P vs 2P! 스쿼트·펀치&amp;어깨·런지 배틀 · 60초 K.O.</span></span>
+          <span class="bc-go">입장 ▶</span>
+        </button>
+
+        <div class="mini-stats">
+          <div class="stat"><small>스트릭</small><b id="stat-streak">🔥 0일</b></div>
+          <div class="stat"><small>누적 플레이</small><b id="stat-plays">0회</b></div>
+          <div class="stat"><small>운동 시간</small><b id="stat-minutes">0분</b></div>
+          <div class="stat"><small>배틀 전적</small><b id="stat-battle">0승 0패</b></div>
+        </div>
+      </aside>
     </div>
 
-    <footer class="home-foot">MOTION FIT ARCADE · 운동 기록은 이 기기의 브라우저(localStorage)에만 저장됩니다.</footer>
+    <footer class="home-foot">🔒 카메라 영상은 이 브라우저 기기 안에서만 처리 · 외부 전송·저장 없음 · 자세 코칭은 참고용(의료·전문 PT 진단 아님) · 기록은 이 기기(localStorage)에 저장</footer>
   </div>
 </section>
 
 <!-- ======================= 카메라 준비 화면 ======================= -->
 <section id="screen-camera" class="screen hidden">
   <div class="cam-inner">
-    <button id="btn-cam-back" class="btn ghost small">← 홈으로</button>
+    <div class="cam-topbar">
+      <button id="btn-cam-back" class="btn ghost small">← 홈으로</button>
+      <div class="cam-top-chips">
+        <span id="guide-player" class="guide-player"><canvas class="avatar-canvas guide-av" data-kind="card" data-pid="mom" width="44" height="44" aria-hidden="true"></canvas><b id="guide-player-name">엄마</b></span>
+        <button id="btn-cam-hearts" class="chip">♾️ 무한 하트 모드</button>
+        <button id="btn-cam-comfort" class="chip">⚡ TV 쾌적 모드</button>
+        <button id="btn-cam-mirror" class="chip">↔️ 거울 반전 ON</button>
+        <button id="btn-fullscreen-cam" class="chip">⛶ 전체화면</button>
+      </div>
+    </div>
     <div class="cam-grid">
       <div class="cam-preview" id="cam-preview">
         <video id="cam-guide" playsinline muted autoplay></video>
         <div class="cam-frame">
-          <svg class="cam-sil" viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="20" r="11"/>
-            <path d="M60 31 L60 68 M60 40 L35 52 M60 40 L85 52 M60 68 L42 108 M60 68 L78 108"/>
-          </svg>
+          <div class="cam-diagram" id="cam-diagram" aria-hidden="true"></div>
           <div class="cam-frame-text" id="cam-frame-text">뒤로 2m 정도 물러나 주세요<br><small>전신이 화면 안에 들어오게 서 주세요</small></div>
         </div>
         <div id="guide-badge" class="cam-badge">카메라 대기 중</div>
+        <div class="cam-controls">
+          <select id="cam-device-select" class="cam-select" aria-label="카메라 렌즈 선택"><option value="">기본 (후면 카메라)</option></select>
+          <button id="btn-cam-switch" class="chip">📷 카메라 바꾸기</button>
+        </div>
       </div>
       <div class="cam-info">
         <div class="cam-mode"><span id="guide-emoji">🦵</span><div><small id="guide-kicker">게임 준비</small><h2 id="guide-title">스쿼트 &amp; 점프</h2></div></div>
-        <p id="guide-desc" class="cam-desc"></p>
-        <ul id="guide-list" class="cam-list"></ul>
+
+        <div class="gsteps" id="guide-steps">
+          <div class="gstep">
+            <div class="gstep-num">1</div>
+            <div class="gstep-body">
+              <div class="gstep-title">📱 폰 어디에 둘까?</div>
+              <div class="gstep-text" id="guide-place-text"></div>
+            </div>
+          </div>
+          <div class="gstep">
+            <div class="gstep-num">2</div>
+            <div class="gstep-body">
+              <div class="gstep-title">🏃 이렇게 움직여요</div>
+              <div class="gstep-demo-wrap"><canvas class="avatar-canvas gstep-demo" id="guide-demo" data-kind="demo" data-demo="squat" width="110" height="110" aria-hidden="true"></canvas><div class="gstep-text" id="guide-demo-text"></div></div>
+            </div>
+          </div>
+          <div class="gstep">
+            <div class="gstep-num">3</div>
+            <div class="gstep-body">
+              <div class="gstep-title">⭐ 점수 얻는 법</div>
+              <div class="gstep-rules" id="guide-rules"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cam-settings">
+          <div class="cam-set-row" id="cardio-chips" style="display:none">
+            <span class="cam-set-lab">⚡ 유산소 종목</span>
+            <div class="chip-group" id="cardio-chips-group">
+              <button class="chip" data-cardio="jump">🏃 제자리 뛰기</button>
+              <button class="chip" data-cardio="slow">🐢 슬로우 버피</button>
+              <button class="chip" data-cardio="burpee">⚡ 버피</button>
+            </div>
+          </div>
+          <div class="cam-set-row" id="reps-sets-row">
+            <span class="cam-set-lab">🎯 목표 횟수</span>
+            <div class="chip-group" id="reps-chips">
+              <button class="chip" data-reps="10">10회</button>
+              <button class="chip" data-reps="15">15회</button>
+              <button class="chip" data-reps="20">20회</button>
+            </div>
+            <span class="cam-set-lab">🔁 세트</span>
+            <div class="chip-group" id="sets-chips">
+              <button class="chip" data-sets="2">2세트</button>
+              <button class="chip" data-sets="3">3세트</button>
+            </div>
+          </div>
+          <div class="cam-set-sum" id="cam-set-sum">20회 × 3세트 · 세트 사이 휴식 보너스 15초</div>
+        </div>
+
         <div id="guide-cam-tip" class="cam-tip">📷 폰을 TV 아래에 세우고 뒤로 2m 정도 — 전신이 화면 안에 들어오게!</div>
+        <div id="cam-lens-note" class="cam-note">💡 기기 브라우저가 0.5x 초광각 렌즈를 열지 않으면 '카메라 바꾸기'에서 다른 렌즈(또는 후면)를 골라 보세요. 기본은 후면 카메라 · 화면은 잘림 없이(contain) 넓게 보여요.</div>
         <div id="guide-status-note" class="cam-note">카메라 관절 인식이 켜졌을 때 자세 코칭이 작동해요. (프레임 차분·터치 폴백에선 정밀 자세 판정은 꺼져요)</div>
         <div id="cam-error" class="cam-error hidden"></div>
         <div class="cam-btns">
@@ -174,11 +329,38 @@
 <div id="screen-pause" class="screen overlay-center hidden">
   <div class="dialog">
     <h2>⏸ 일시정지</h2>
-    <p>잠깐 숨을 고르고 다시 시작해요!</p>
+    <p>숨을 고르고 다시 시작해요!</p>
     <div class="dialog-btns">
       <button id="btn-resume" class="btn primary">▶ 계속하기</button>
-      <button id="btn-restart" class="btn ghost">↺ 다시 시작</button>
-      <button id="btn-quit" class="btn ghost">🏠 그만하기</button>
+      <button id="btn-pause-restart" class="btn ghost">↻ 처음부터</button>
+      <button id="btn-pause-home" class="btn ghost danger">🏠 홈으로</button>
+    </div>
+    <p class="dialog-note">↻ / 🏠 는 실수 방지를 위해 한 번 더 확인해요</p>
+  </div>
+</div>
+
+<!-- ======================= 종료 인라인 확인 ======================= -->
+<div id="screen-exit" class="screen overlay-center hidden">
+  <div class="dialog">
+    <h2>✕ 지금 끝내고 홈으로 갈까요?</h2>
+    <p>계속 운동하거나, 지금 점수로 결과를 볼 수 있어요.</p>
+    <div class="dialog-btns">
+      <button id="btn-exit-resume" class="btn primary">▶ 계속하기</button>
+      <button id="btn-exit-result" class="btn ghost">📊 결과 보기</button>
+      <button id="btn-exit-home" class="btn ghost danger">🏠 종료하고 홈으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= 하트 0 실패 연출 ======================= -->
+<div id="screen-fail" class="screen overlay-center hidden">
+  <div class="fail-card">
+    <div class="fail-big" id="fail-big">😵 앗! 아깝다!</div>
+    <p class="fail-sub" id="fail-sub">하트를 모두 잃었어요 — 한 번 더 이어서 할 수 있어요!</p>
+    <div class="fail-btns" id="fail-btns">
+      <button id="btn-fail-result" class="btn primary">📊 결과 보기</button>
+      <button id="btn-fail-restart" class="btn ghost">↻ 처음부터</button>
+      <button id="btn-fail-home" class="btn ghost danger">🏠 홈으로</button>
     </div>
   </div>
 </div>
@@ -187,10 +369,18 @@
 <section id="screen-result" class="screen hidden">
   <div class="result-card">
     <div class="res-top">
-      <span class="res-emoji" id="res-emoji">🦵</span>
-      <div class="res-titles"><small id="res-mode">스쿼트 &amp; 점프</small><h2 id="res-title">라운드 완료!</h2></div>
-      <div class="res-rank" id="res-rank">S</div>
+      <canvas id="res-avatar" class="avatar-canvas res-av" data-kind="result" data-pid="mom" width="120" height="120" aria-hidden="true"></canvas>
+      <div class="res-titles">
+        <small id="res-mode">스쿼트 &amp; 점프</small>
+        <h2 id="res-title">보스 격파! 🎉</h2>
+        <div id="res-player-line" class="res-player-line">엄마 · LV.1 🌱 새싹 루키</div>
+      </div>
+      <div class="res-rank-wrap">
+        <div class="res-rank" id="res-rank">S</div>
+        <span class="res-rank-medal" id="res-rank-medal">🥇 S 랭크</span>
+      </div>
     </div>
+
     <div class="res-score-row">
       <div class="res-score"><small>이번 점수</small><strong id="res-score">0</strong></div>
       <div class="res-sub">
@@ -199,17 +389,213 @@
         <div id="res-streak" class="res-streak">🔥 연속 0일</div>
       </div>
     </div>
+
+    <div class="res-xp-row">
+      <div class="res-xp-head">
+        <span>✨ 획득 XP</span>
+        <strong id="res-xp-gain">+0 XP</strong>
+      </div>
+      <div class="res-xp-bar"><i id="res-xp-fill"></i></div>
+      <div class="res-xp-meta"><span id="res-xp-val">LV.1 · 0/80 XP</span><span id="res-xp-txt">다음 레벨까지 80 XP</span></div>
+      <div id="res-evolve" class="res-evolve hidden"></div>
+    </div>
+
+    <div class="res-missions" id="res-missions"></div>
+
     <div class="res-grid" id="res-stats"></div>
     <div class="res-coach" id="res-coach"></div>
     <p class="res-note">자세 피드백은 <b>참고용</b>이며 의료·전문 PT 진단이 아닙니다.</p>
     <div class="res-actions">
       <button id="btn-retry" class="btn primary">🔁 다시 하기</button>
-      <button id="btn-home" class="btn ghost">🏠 다른 게임 고르기</button>
+      <button id="btn-result-battle" class="btn ghost">⚔️ 2인 배틀</button>
+      <button id="btn-home" class="btn ghost">🏠 홈으로</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 레벨업 축하 모달 ======================= -->
+<div id="levelup-modal" class="screen overlay-center hidden">
+  <div class="lvup-card">
+    <div class="lvup-kicker">✨ LEVEL UP! ✨</div>
+    <canvas id="lvup-avatar" class="avatar-canvas lvup-av" data-kind="lvup" data-pid="mom" width="170" height="170" aria-hidden="true"></canvas>
+    <h2 id="lvup-title">LV.2 달성!</h2>
+    <div id="lvup-sub" class="lvup-sub">새싹 루키</div>
+    <div id="lvup-gear" class="lvup-gear"></div>
+    <button id="btn-lvup-ok" class="btn primary">신난다! 계속하기 🎉</button>
+  </div>
+</div>
+
+<!-- ======================= 캐릭터 편집 모달 ======================= -->
+<div id="profile-modal" class="screen overlay-center hidden">
+  <div class="dialog prof-dialog">
+    <h2>✏️ 캐릭터 편집</h2>
+    <label class="field"><span>이름 (최대 10자)</span><input id="prof-name-input" type="text" maxlength="10" autocomplete="off"></label>
+    <div class="field"><span>대표 색상</span><div class="swatches" id="prof-swatches"></div></div>
+    <div id="prof-stats" class="prof-stats"></div>
+    <div class="dialog-btns">
+      <button id="btn-prof-save" class="btn primary">💾 저장</button>
+      <button id="btn-prof-cancel" class="btn ghost">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= 체중 기록 모달 (-4kg 챌린지) ======================= -->
+<div id="weight-modal" class="screen overlay-center hidden">
+  <div class="dialog prof-dialog">
+    <h2>⚖️ 체중 기록</h2>
+    <p class="wm-note" id="weight-modal-note">체중은 이 프로필에만 저장되며 다른 가족 프로필에는 표시되지 않아요.</p>
+    <label class="field"><span>시작 체중 (kg)</span><input id="weight-start-input" type="number" step="0.1" min="20" max="400" inputmode="decimal" placeholder="예: 62.5"></label>
+    <label class="field"><span>현재 체중 (kg)</span><input id="weight-current-input" type="number" step="0.1" min="20" max="400" inputmode="decimal" placeholder="예: 61.2"></label>
+    <div class="dialog-btns">
+      <button id="btn-weight-save" class="btn primary">💾 저장</button>
+      <button id="btn-weight-cancel" class="btn ghost">취소</button>
+    </div>
+    <div class="dialog-note">비워두고 저장하면 기록을 지울 수 있어요 · 목표는 -4.0kg</div>
+  </div>
+</div>
+
+<!-- ======================= 2인 배틀 설정 화면 ======================= -->
+<section id="screen-battle-setup" class="screen hidden">
+  <div class="bs-inner">
+    <header class="bs-head">
+      <button id="btn-bs-back" class="btn ghost small">← 홈으로</button>
+      <h2>⚔️ 2인 배틀 <small>가로 TV 16:9 분할 화면 · 60초</small></h2>
+      <div class="bs-head-chips">
+        <button id="btn-bs-comfort" class="chip">⚡ TV 쾌적 모드</button>
+        <button id="btn-fullscreen-bs" class="chip">⛶ 전체화면</button>
+      </div>
+    </header>
+
+    <div class="bs-matchup" id="bs-matchup">
+      <div class="bs-side bs-p1">
+        <span class="bs-tag">1P</span>
+        <canvas class="avatar-canvas bs-av" id="bs-p1-av" data-kind="card" data-pid="rion" width="96" height="96" aria-hidden="true"></canvas>
+        <div class="bs-name" id="bs-p1-name">리온</div>
+      </div>
+      <div class="bs-vs">VS</div>
+      <div class="bs-side bs-p2">
+        <span class="bs-tag">2P</span>
+        <canvas class="avatar-canvas bs-av" id="bs-p2-av" data-kind="card" data-pid="ria" width="96" height="96" aria-hidden="true"></canvas>
+        <div class="bs-name" id="bs-p2-name">리아</div>
+      </div>
+    </div>
+
+    <h3 class="bs-sec-title">1️⃣ 캐릭터 선택 <small>1P · 2P 버튼을 탭 · 같은 인물은 자동으로 자리 바꿈(중복 불가)</small></h3>
+    <div class="bs-chars" id="bs-chars"></div>
+
+    <h3 class="bs-sec-title">2️⃣ 배틀 종목 선택</h3>
+    <div class="bs-types" id="bs-types">
+      <button class="bs-type active" data-btype="squat"><b>🦵 스쿼트 배틀</b><span>스쿼트 반복으로 상대 HP 깎기!</span></button>
+      <button class="bs-type" data-btype="punch"><b>🥊 펀치 &amp; 어깨 배틀</b><span>빠른 펀치·팔 레이즈 반복 콤보!</span></button>
+      <button class="bs-type" data-btype="lunge"><b>🔥 런지 배틀</b><span>왼쪽 3회 → 1.5초 여유 → 오른쪽 3회 세트!</span></button>
+    </div>
+
+    <div class="bs-info">
+      <span>⏱ 60초 라운드 · 상대 <b>HP 0</b> 또는 내 <b>배틀 게이지 100%</b> → <b>K.O.!</b></span>
+      <span>📷 카메라: 화면 <b>왼쪽 절반 = 1P</b> · <b>오른쪽 절반 = 2P</b> — 좌/우 움직임 에너지로 각각 독립 판정해요</span>
+      <span>⌨️ 1P: <b>A / S / D</b> · 2P: <b>← / ↓ / →</b> (또는 아래 큰 터치 버튼으로 동시에!)</span>
+    </div>
+
+    <div id="bs-error" class="cam-error hidden"></div>
+    <div class="bs-btns">
+      <button id="btn-battle-cam" class="btn primary">📷 카메라로 배틀 시작</button>
+      <button id="btn-battle-touch" class="btn ghost">👆 터치·키보드로 배틀 시작</button>
+    </div>
+    <p class="cam-privacy">🔒 카메라 영상은 이 브라우저 기기 안에서만 처리 · 전송·저장 없음 · 2인 배틀은 좌/우 프레임 차분 모션 에너지로 판정해요(정밀 관절 판정 아님)</p>
+  </div>
+</section>
+
+<!-- ======================= 2인 배틀 플레이 ======================= -->
+<div id="battle-wrap" class="hidden">
+  <div id="battle-topbtns">
+    <button id="btn-battle-pause" class="hud-bigbtn">⏸ 일시정지</button>
+    <button id="btn-battle-quit" class="hud-bigbtn danger">✕ 종료</button>
+    <button id="btn-battle-fullscreen" class="hud-bigbtn">⛶ 전체화면</button>
+  </div>
+  <div id="bstagewrap">
+    <div id="bstage">
+      <video id="bcam" playsinline muted autoplay></video>
+      <canvas id="bfx" aria-label="2인 배틀 화면"></canvas>
+      <div id="battle-cd" class="hidden">
+        <div id="battle-cd-num">10</div>
+        <div id="battle-cd-tip">왼쪽 = 1P · 오른쪽 = 2P — 폰 앞에 나란히 서 주세요!</div>
+        <div class="cd-btns">
+          <button id="btn-battle-cd-skip" class="chip">⏭ 바로 시작</button>
+          <button id="btn-battle-cd-cancel" class="chip">✕ 취소</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="battle-pads" class="hidden">
+    <div class="bp-group bp1">
+      <span class="bp-label">1P <b id="bp1-name">리온</b> <small>A · S · D</small></span>
+      <div class="bp-btns">
+        <button class="bp-btn" data-player="0" data-act="left">◀<small>A</small></button>
+        <button class="bp-btn bp-main" data-player="0" data-act="down">▼<small>S</small></button>
+        <button class="bp-btn" data-player="0" data-act="right">▶<small>D</small></button>
+      </div>
+    </div>
+    <div class="bp-group bp2">
+      <span class="bp-label">2P <b id="bp2-name">리아</b> <small>← · ↓ · →</small></span>
+      <div class="bp-btns">
+        <button class="bp-btn" data-player="1" data-act="left">◀<small>←</small></button>
+        <button class="bp-btn bp-main" data-player="1" data-act="down">▼<small>↓</small></button>
+        <button class="bp-btn" data-player="1" data-act="right">▶<small>→</small></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 배틀 일시정지 -->
+<div id="battle-pause" class="screen overlay-center hidden">
+  <div class="dialog">
+    <h2>⏸ 배틀 일시정지</h2>
+    <p>잠깐 쉬었다가 다시 이어서!</p>
+    <div class="dialog-btns">
+      <button id="btn-battle-resume" class="btn primary">▶ 계속하기</button>
+      <button id="btn-battle-restart" class="btn ghost">↻ 처음부터</button>
+      <button id="btn-battle-home" class="btn ghost danger">🏠 홈으로</button>
+    </div>
+    <p class="dialog-note">↻ / 🏠 는 실수 방지를 위해 한 번 더 확인해요</p>
+  </div>
+</div>
+
+<!-- 배틀 종료 확인 -->
+<div id="battle-exit" class="screen overlay-center hidden">
+  <div class="dialog">
+    <h2>✕ 지금 배틀을 끝낼까요?</h2>
+    <p>지금 승부로 결과를 보거나 홈으로 돌아갈 수 있어요.</p>
+    <div class="dialog-btns">
+      <button id="btn-battle-exit-resume" class="btn primary">▶ 계속하기</button>
+      <button id="btn-battle-exit-result" class="btn ghost">📊 결과 보기</button>
+      <button id="btn-battle-exit-home" class="btn ghost danger">🏠 종료하고 홈으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= 2인 배틀 결과 ======================= -->
+<section id="screen-battle-result" class="screen hidden">
+  <div class="result-card br-card">
+    <div class="br-top">
+      <div class="br-kicker">⚔️ 2인 배틀 결과</div>
+      <div class="br-trophy" id="br-trophy">🏆</div>
+      <h2 class="br-title" id="br-title">리온 승리! <em>K.O.!</em></h2>
+      <div class="br-sub" id="br-sub">🦵 스쿼트 배틀 · 60초 라운드</div>
+    </div>
+    <div class="br-versus" id="br-versus"></div>
+    <div class="br-btns">
+      <button id="btn-br-rematch" class="btn primary">🔁 리매치</button>
+      <button id="btn-br-change" class="btn ghost">🔄 캐릭터 바꾸기</button>
+      <button id="btn-br-home" class="btn ghost">🏠 홈으로</button>
     </div>
   </div>
 </section>
 
 <noscript><p style="padding:24px;color:#eef7ff">이 게임을 하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+<script src="profiles.js"></script>
+<script src="audio.js"></script>
+<script src="avatar.js"></script>
 <script src="game.js"></script>
+<script src="battle.js"></script>
 </body>
 </html>
